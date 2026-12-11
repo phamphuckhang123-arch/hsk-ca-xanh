@@ -162,7 +162,7 @@ textarea:focus{border-color:var(--pri)!important}
 body.nopy .if-py,body:not(.nopy) .if-nopy{display:none}
 body.nopy .zh:not(.peek) rt{display:none}
 body.nopy .word:not(.peek) .pyt{color:transparent;background:var(--pri-s);border-radius:6px}
-body.nopy .word,body.nopy .ex .zh,body.nopy h1 .zh,body.nopy .trp .zh{cursor:pointer}
+body.nopy .word,body.nopy .ex .zh,body.nopy h1 .zh,body.nopy .pg .zh{cursor:pointer}
 /* Giọng đọc */
 .top .tools{display:flex;gap:8px;align-items:center}
 .fld{display:block;margin-top:14px;font-weight:600}
@@ -176,9 +176,21 @@ body.nopy .word,body.nopy .ex .zh,body.nopy h1 .zh,body.nopy .trp .zh{cursor:poi
 .tips ul{margin:8px 0 0;padding-left:18px}
 .tips li{margin-bottom:6px}
 .warnbox{background:var(--pink-s);border-radius:12px;padding:10px 12px}
-/* Dịch câu */
-.trp{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;line-height:1.7;margin:8px 0}
-.trp .zh{font-size:1.15em;line-height:2}
+/* Dịch đoạn văn */
+.pgc{margin-top:12px}
+.pg{position:relative;max-height:min(42vh,340px);overflow:hidden auto;margin-top:8px;font-size:17px;line-height:1.75}
+.pg.sm{max-height:176px}
+.pg.full{max-height:none}
+.pg .zh{font-size:1.2em;line-height:2}
+.ps{color:var(--muted);border-radius:8px;padding:2px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ps.on{background:var(--pri-s);color:var(--text);font-weight:600}
+.ps.ok{background:var(--ok-s)}
+.ps.bad{background:var(--bad-s)}
+.pg.full .ps{color:var(--text)}
+.pg.full .ps.ok{background:none}
+.pgh{font-size:19px}
+.pgv{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.trmore summary{padding:10px 0;font-weight:600;cursor:pointer;color:var(--pri-d)}
 .trmode{background:var(--pri-s);color:var(--pri-d);white-space:nowrap}
 .hints{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .hint{background:var(--cream);border-radius:10px;padding:4px 10px;font-size:14px}
@@ -192,7 +204,8 @@ body.nopy .word,body.nopy .ex .zh,body.nopy h1 .zh,body.nopy .trp .zh{cursor:poi
 .tok.used{visibility:hidden}
 .tok:disabled{opacity:1;cursor:default}
 .trin{display:block;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);font-size:19px;resize:none;background:#fff;color:var(--text)}
-.trbtn{margin-top:12px;flex-wrap:nowrap}
+/* nút Kiểm tra luôn trong tầm tay: dính đáy màn hình khi ô chữ dài hơn màn hình */
+.trbtn{margin-top:2px;flex-wrap:nowrap;position:sticky;bottom:0;z-index:4;background:var(--card);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
 .trbtn .btn{flex:1;padding-left:8px;padding-right:8px}
 .trbtn[hidden],.tokens[hidden]{display:none}
 .trfb .fb{margin-top:0;font-size:17px}
