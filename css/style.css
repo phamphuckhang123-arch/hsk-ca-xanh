@@ -14,6 +14,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .brand img{background:#fff;border-radius:50%}
 .chip{background:rgba(255,255,255,.22);color:#fff;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600}
 .chip.on{background:#fff;color:var(--pri-d)}
+.chip.lt{background:#fff;color:var(--pri-d);border:2px solid var(--pri-s);white-space:nowrap}
+.chip.lt:disabled{background:var(--ok-s);border-color:var(--ok-s);color:var(--ok);cursor:default}
+.wh{margin:18px 0 10px;flex-wrap:nowrap}
+.wh h2{margin:0}
 main{max-width:720px;margin:0 auto;padding:16px 16px 90px}
 h1{font-size:22px;margin:4px 0 12px}
 h2{font-size:18px;margin:18px 0 10px}
@@ -158,7 +162,7 @@ textarea:focus{border-color:var(--pri)!important}
 body.nopy .if-py,body:not(.nopy) .if-nopy{display:none}
 body.nopy .zh:not(.peek) rt{display:none}
 body.nopy .word:not(.peek) .pyt{color:transparent;background:var(--pri-s);border-radius:6px}
-body.nopy .word,body.nopy .ex .zh,body.nopy h1 .zh{cursor:pointer}
+body.nopy .word,body.nopy .ex .zh,body.nopy h1 .zh,body.nopy .trp .zh{cursor:pointer}
 /* Giọng đọc */
 .top .tools{display:flex;gap:8px;align-items:center}
 .fld{display:block;margin-top:14px;font-weight:600}
@@ -172,3 +176,30 @@ body.nopy .word,body.nopy .ex .zh,body.nopy h1 .zh{cursor:pointer}
 .tips ul{margin:8px 0 0;padding-left:18px}
 .tips li{margin-bottom:6px}
 .warnbox{background:var(--pink-s);border-radius:12px;padding:10px 12px}
+/* Dịch câu */
+.trp{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;line-height:1.7;margin:8px 0}
+.trp .zh{font-size:1.15em;line-height:2}
+.trmode{background:var(--pri-s);color:var(--pri-d);white-space:nowrap}
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.hint{background:var(--cream);border-radius:10px;padding:4px 10px;font-size:14px}
+.hint b{font-size:16px}
+.tw{display:inline-block;margin-right:.14em}
+.tokens.ans{align-items:center;min-height:66px}
+#bk{padding:12px 0 4px}
+.tok{border:2px solid transparent;line-height:1.35;font-size:20px}
+.tok .zh{font-size:1em}
+.tok.vi{font-size:17px;padding:9px 12px}
+.tok.used{visibility:hidden}
+.tok:disabled{opacity:1;cursor:default}
+.trin{display:block;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);font-size:19px;resize:none;background:#fff;color:var(--text)}
+.trbtn{margin-top:12px;flex-wrap:nowrap}
+.trbtn .btn{flex:1;padding-left:8px;padding-right:8px}
+.trbtn[hidden],.tokens[hidden]{display:none}
+.trfb .fb{margin-top:0;font-size:17px}
+.trme{margin-top:6px;font-size:17px}
+.trme mark{background:var(--bad-s);color:var(--bad);border-radius:6px;padding:0 4px}
+.trans{display:flex;align-items:center;gap:10px;margin-top:8px}
+.trans .ex{font-size:20px;line-height:2}
+.trflip{background:#fff;color:var(--pri-d);border:2px solid var(--pri-s);margin-top:10px}
+.trw{margin-top:10px;border-top:1px dashed #E8D9A6;padding-top:8px}
+.trw summary{font-weight:600;cursor:pointer;color:var(--pri-d)}

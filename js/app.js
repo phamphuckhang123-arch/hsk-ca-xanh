@@ -87,7 +87,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-pysw]')) return setPy(!showPy);
   // Khi đang ẩn: chạm vào một từ (hoặc câu ví dụ, tên bài) để xem riêng phiên âm của nó
   if (showPy || e.target.closest('button, a, input, textarea, select')) return;
-  const t = e.target.closest('.word, .ex .zh, h1 .zh');
+  const t = e.target.closest('.word, .ex .zh, h1 .zh, .trp .zh');
   if (t) t.classList.toggle('peek');
 });
 setPy(showPy);
@@ -219,6 +219,8 @@ if (!$('#ttsBtn')) {
 $('#ttsBtn').onclick = ttsSheet;
 
 /* ========== Router ========== */
+// Phần dịch câu nằm ở translate.js + sentences.js; trang cũ còn trong bộ nhớ đệm có thể chưa nạp hai file này
+const HAS_TR = typeof transView === 'function' && typeof SENT !== 'undefined';
 let cleanup = null;
 window.addEventListener('hashchange', route);
 function route() {
@@ -229,6 +231,7 @@ function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   window.scrollTo(0, 0);
   if (!p.length) return home();
+  if (p[0] === 'dich' && HAS_TR) return transView(p);
   if (p[0] === 'l') {
     const lv = +p[1]; if (![1, 2, 3].includes(lv)) return home();
     const v = p[2];
@@ -257,6 +260,7 @@ function home() {
       <div class="bar"><i style="width:${(k / ws.length * 100).toFixed(1)}%"></i></div>
       <div class="muted">Đã thuộc ${k}/${ws.length}</div></div><span style="font-size:22px;color:var(--pri)">›</span></a>`;
   }).join('')}
+  ${HAS_TR ? `<a class="lvcard" href="#/dich"><div class="lvbadge">✍️</div><div class="info"><b>Dịch câu Việt ↔ Trung</b><div class="muted">Luyện dịch hai chiều bằng những từ bạn đã thuộc</div></div><span style="font-size:22px;color:var(--pri)">›</span></a>` : ''}
   <div class="card"><b>💡 Mẹo</b><div class="muted">Bấm nút <b>拼 Pinyin</b> trên cùng (hoặc công tắc Pinyin trong mỗi bài) để ẩn/hiện toàn bộ phiên âm; khi đang ẩn, chạm vào một từ để xem riêng phiên âm của từ đó. Bấm 🔊 cạnh mỗi từ để nghe; bấm 🔊 trên cùng để chọn giọng đọc và tốc độ. Trên điện thoại, chọn “Thêm vào màn hình chính” để dùng như một ứng dụng.</div></div>
   ${hist.length ? `<div class="card"><b>📝 Lịch sử thi thử</b>${hist.slice(-6).reverse().map(h => `<div class="hist"><span>HSK ${h.lv} · ${new Date(h.at).toLocaleDateString('vi-VN')}</span><b style="color:${h.passed ? 'var(--ok)' : 'var(--bad)'}">${h.total}/${h.max}</b></div>`).join('')}</div>` : ''}`;
 }
@@ -270,6 +274,7 @@ function levelHub(lv) {
     [`#/l/${lv}/cards/all`, '🃏', 'Thẻ ghi nhớ', 'Lật thẻ ôn từ chưa thuộc'],
     [`#/l/${lv}/grammar`, '🧩', 'Ngữ pháp', `${LESSONS[lv].reduce((n, l) => n + l.g.length, 0)} điểm theo bài`],
     [`#/l/${lv}/practice`, '🎯', 'Luyện tập', 'Trắc nghiệm nhanh 4 dạng'],
+    HAS_TR ? [`#/dich/${lv}`, '✍️', 'Dịch câu', 'Việt ↔ Trung theo từ đã thuộc'] : null,
     [`#/l/${lv}/exam`, '📝', 'Thi thử', `${EXAMS[lv].sections.reduce((n, s) => n + s.parts.reduce((m, p) => m + p.n, 0), 0)} câu · ${EXAMS[lv].time} phút`],
   ].filter(Boolean);
   app.innerHTML = `${back('#/', 'Trang chủ')}
@@ -322,12 +327,26 @@ function lessonView(lv, i) {
   <h1 style="margin:2px 0">${zh(l.zh)}</h1><div class="muted" style="margin-bottom:12px">${esc(l.vi)}</div>
   <div class="row" style="margin-bottom:4px"><a class="btn" href="#/l/${lv}/cards/${i}">🃏 Thẻ ghi nhớ</a><a class="btn pink" href="#/l/${lv}/quiz/hv/${i}">🎯 Kiểm tra bài</a></div>
   ${pySwitch()}
-  <h2>Từ mới (${l.words.length})</h2><div class="card wl">${l.words.map(x => wordRow(x, { b: lv })).join('')}</div>
+  <div class="row wh"><h2>Từ mới (${l.words.length})</h2><span class="spacer"></span><button class="chip lt" id="mk"></button></div><div class="card wl">${l.words.map(x => wordRow(x, { b: lv })).join('')}</div>
   ${l.sup.length ? `<h2>Từ bổ sung theo đề cương (${l.sup.length})</h2><p class="muted" style="margin-top:-6px">Có trong đề cương HSK ${lv} nhưng không nằm trong danh sách từ mới của sách, được xếp vào bài có chủ đề gần nhất.</p><div class="card wl">${l.sup.map(x => wordRow(x, { b: lv })).join('')}</div>` : ''}
   ${l.ext.length ? `<h2>Từ mở rộng · tên riêng (${l.ext.length})</h2><p class="muted" style="margin-top:-6px">Có trong bài của sách nhưng không thuộc đề cương thi HSK 1–3.</p><div class="card wl">${l.ext.map(x => wordRow(x)).join('')}</div>` : ''}
   ${l.g.length ? `<h2>Ngữ pháp trong bài</h2><div class="card">${l.g.map((t, k) => `<div class="gline"><b>${k + 1}.</b> <span class="zh">${esc(t)}</span></div>`).join('')}<a class="btn ghost block" style="margin-top:10px" href="#/l/${lv}/grammar/${i}">Xem giải thích ngữ pháp ›</a></div>` : ''}
   <div class="row">${i > 0 ? `<a class="btn ghost" href="#/l/${lv}/vocab/${i - 1}">‹ Bài ${i}</a>` : ''}<span class="spacer"></span>${i < LESSONS[lv].length - 1 ? `<a class="btn ghost" href="#/l/${lv}/vocab/${i + 1}">Bài ${i + 2} ›</a>` : ''}</div>`;
   app.querySelectorAll('.wl').forEach(bindWords);
+  // Đánh dấu thuộc cả bài; bấm lại để hoàn tác đúng những từ vừa đánh dấu
+  const mk = $('#mk'); let added = null;
+  const paint = () => {
+    const full = l.all.every(x => known.has(wkey(x)));
+    mk.textContent = added ? '↩ Hoàn tác' : full ? '✓ Đã thuộc cả bài' : '✓ Thuộc cả bài'; mk.disabled = full && !added;
+    app.querySelectorAll('.wl [data-k]').forEach(b => b.classList.toggle('on', known.has(wkey(WORDS[+b.dataset.k]))));
+  };
+  mk.onclick = () => {
+    if (added) { added.forEach(k => known.delete(k)); added = null; }
+    else { added = l.all.map(wkey).filter(k => !known.has(k)); added.forEach(k => known.add(k)); toast(`Đã đánh dấu thuộc ${added.length} từ`); }
+    saveKnown(); paint();
+  };
+  app.querySelectorAll('.wl').forEach(w => w.addEventListener('click', e => { if (e.target.closest('[data-k]')) { added = null; paint(); } }));
+  paint();
 }
 
 /* ========== Thẻ ghi nhớ ========== */
@@ -412,7 +431,8 @@ function practiceMenu(lv) {
     <option value="all">Toàn bộ HSK ${lv} (${LV_WORDS[lv].length} từ)</option>
     ${LESSONS[lv].map((l, i) => `<option value="${i}" ${String(i) === String(sel) ? 'selected' : ''}>Bài ${l.n}: ${esc(l.zh)}</option>`).join('')}
   </select></div>
-  <div class="grid">${Object.entries(MODES).map(([k, m]) => `<button class="tile" data-m="${k}" style="text-align:left"><span class="ic">${{ hv: '🀄', vh: '🇻🇳', ls: '🎧', py: '🔤' }[k]}</span><b>${m[0]}</b><span class="muted">${m[1]}</span></button>`).join('')}</div>`;
+  <div class="grid">${Object.entries(MODES).map(([k, m]) => `<button class="tile" data-m="${k}" style="text-align:left"><span class="ic">${{ hv: '🀄', vh: '🇻🇳', ls: '🎧', py: '🔤' }[k]}</span><b>${m[0]}</b><span class="muted">${m[1]}</span></button>`).join('')}
+  ${HAS_TR ? `<a class="tile" href="#/dich/${lv}" style="grid-column:1/-1"><span class="ic">✍️</span><b>Dịch câu Việt ↔ Trung</b><span class="muted">Câu lấy theo những từ bạn đã bấm ✓ thuộc</span></a>` : ''}</div>`;
   app.onclick = e => { const b = e.target.closest('[data-m]'); if (b) { const s = $('#scope').value; store.set('pscope' + lv, s); location.hash = `#/l/${lv}/quiz/${b.dataset.m}/${s}`; } };
   cleanup = () => { app.onclick = null; };
 }
